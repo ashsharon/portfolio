@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="description" content="Ashwin Sharon Fernandes, AI and automation engineer in Berlin. Walk through a playable portfolio: agentic workflows, RAG, ML projects and experience.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ashwin Fernandes | AI &amp; Automation Engineer">
+<meta property="og:title" content="Ashwin Sharon Fernandes | AI &amp; Automation Engineer">
 <meta property="og:description" content="Ashwin Sharon Fernandes, AI and automation engineer in Berlin. Walk through a playable portfolio: agentic workflows, RAG, ML projects and experience.">
 <meta property="og:url" content="https://ashwin-fernandes.vercel.app/">
 <meta property="og:image" content="https://ashwin-fernandes.vercel.app/og-image.png">
@@ -9,7 +9,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#14110e">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>Ashwin Fernandes | AI &amp; Automation Engineer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>Ashwin Sharon Fernandes | AI &amp; Automation Engineer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap">
 <style>
 
@@ -70,13 +70,13 @@ button { font-family: inherit; }
 
 .t-kicker b { color: var(--white); font-weight: 400; }
 
-.t-title { font-family: var(--font-display); font-size: clamp(3rem, 7.2vw, 7.2rem); line-height: 0.88; letter-spacing: -0.02em; margin-top: 16px; color: var(--paper); }
+.t-title { font-family: var(--font-display); font-size: clamp(2.6rem, min(7.2vw, 10vh), 7.2rem); line-height: 0.88; letter-spacing: -0.02em; margin-top: 16px; color: var(--paper); }
 
 .t-title .line { display: block; white-space: nowrap; }
 
 .t-title .ch { display: inline-block; text-shadow: 3px 3px 0 var(--signal),6px 6px 0 var(--ink),9px 9px 18px rgba(0,0,0,.35); animation: 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0s 1 normal both running drop; }
 
-.t-title .line:nth-child(2) .ch { color: var(--gold); text-shadow: 3px 3px 0 var(--signal),6px 6px 0 var(--ink),9px 9px 18px rgba(0,0,0,.35); }
+.t-title .line:nth-child(n+2) .ch { color: var(--gold); text-shadow: 3px 3px 0 var(--signal),6px 6px 0 var(--ink),9px 9px 18px rgba(0,0,0,.35); }
 
 @keyframes drop { 
   0% { transform: translateY(-120%) rotate(-8deg); opacity: 0; }
@@ -684,9 +684,17 @@ button { font-family: inherit; }
   .t-meta .hide-sm { display: none; }
 }
 
+@media (max-width: 380px) {
+  .t-meta { display: none; }
+}
+@media (max-width: 720px) and (max-height: 620px) {
+  .t-bottom { display: none; }
+}
+
 @media (max-width: 720px) {
   :root { --sprite-x: 64px; }
-  .t-title { font-size: clamp(2.6rem, 13vw, 4.4rem); }
+  .t-title { font-size: clamp(2.3rem, 11vw, 4rem); }
+  .t-logo { font-size: 0.8rem; white-space: nowrap; gap: 7px; }
   .t-controls { display: none; }
   .t-lede { font-size: 0.95rem; margin-top: 14px; }
   .start-btn { padding: 17px 24px; font-size: 0.78rem; }
@@ -734,14 +742,14 @@ button { font-family: inherit; }
 <!-- ================= TITLE SCREEN ================= -->
 <div class="screen" id="landing">
   <div class="t-top">
-    <div class="t-logo">ASHWIN FERNANDES<i></i></div>
+    <div class="t-logo">ASHWIN SHARON FERNANDES<i></i></div>
     <div class="t-meta"><span class="on">1 PLAYER</span><span class="hide-sm">BERLIN 52.52°N 13.40°E</span><span class="hide-sm">HI-SCORE 1200</span></div>
   </div>
 
   <div class="t-main">
     <div class="t-left">
       <div class="t-kicker">A PORTFOLIO YOU PLAY <b>·</b> 8 LEVELS</div>
-      <h1 class="t-title" id="tTitle" aria-label="Ashwin Sharon Fernandes"><span class="line">ASHWIN</span><span class="line">FERNANDES</span></h1>
+      <h1 class="t-title" id="tTitle" aria-label="Ashwin Sharon Fernandes"><span class="line">ASHWIN</span><span class="line">SHARON</span><span class="line">FERNANDES</span></h1>
       <div class="t-sub">
         <span class="t-pill">AI &amp; AUTOMATION ENGINEER</span>
         <span class="t-pill t-pill--now"><span class="dot"></span>M.SC. AI · BTU COTTBUS</span>
