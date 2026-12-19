@@ -540,6 +540,8 @@ button { font-family: inherit; }
 .x-btn { font-family: var(--font-pixel); font-size: 0.52rem; background: var(--ink); color: var(--white); border: 2px solid var(--ink); border-radius: 8px; padding: 9px 11px; cursor: pointer; }
 
 .x-btn:hover { background: var(--white); color: var(--ink); }
+.hud-btn--x { font-family: var(--font-body, system-ui, sans-serif); font-size: 0.95rem; font-weight: 800; line-height: 1; min-width: 40px; }
+.x-btn.x-btn--touch { font-size: 0.6rem; padding: 12px 14px; }
 
 .panel__body { flex: 1 1 auto; min-height: 0px; overflow-y: auto; padding: 26px 30px 30px; }
 
@@ -806,6 +808,7 @@ button { font-family: inherit; }
     <div class="hud-r">
       <button class="hud-btn" id="muteBtn" aria-label="Toggle sound">SFX ON</button>
       <button class="hud-btn" id="mapBtn">MAP</button>
+      <button class="hud-btn hud-btn--x" id="exitBtn" aria-label="Exit to start screen" title="Back to start">&#10005;</button>
     </div>
   </div>
 
@@ -1600,7 +1603,7 @@ button { font-family: inherit; }
       Array.prototype.forEach.call($('pvList').children, function(b){ b.addEventListener('click', function(){ pvIdx = +b.dataset.p; renderPV(); }); });
     }
     holdR = holdL = false;
-    if(first){ viewer.classList.remove('hidden'); viewer.classList.remove('in'); void viewer.offsetWidth; viewer.classList.add('in'); sfx.open(); $('vClose').focus({preventScroll:true}); }
+    if(first){ pushH('panel'); viewer.classList.remove('hidden'); viewer.classList.remove('in'); void viewer.offsetWidth; viewer.classList.add('in'); sfx.open(); $('vClose').focus({preventScroll:true}); }
     else { viewer.classList.remove('in'); void viewer.offsetWidth; viewer.classList.add('in'); sfx.pop(); }
     var gain = 0;
     if(!seen[i]){ seen[i] = true; gain += 100; }
@@ -1612,7 +1615,7 @@ button { font-family: inherit; }
     if(gain) addXP(gain, 'OPENED');
     updateStats();
   }
-  function closeViewer(){ if(viewer.classList.contains('hidden')) return; viewer.classList.add('hidden'); sfx.close(); }
+  function closeViewer(fromPop){ if(viewer.classList.contains('hidden')) return; viewer.classList.add('hidden'); sfx.close(); if(fromPop !== true) popH('panel'); }
   function viewerGo(d){
     var j = clamp(vIdx + d, 0, S.length-1); if(j === vIdx) return;
     progress = S[j].km; vel = 0; said[j] = true;
@@ -1620,7 +1623,7 @@ button { font-family: inherit; }
   }
   vPrev.addEventListener('click', function(){ viewerGo(-1); });
   vNext.addEventListener('click', function(){ viewerGo(1); });
-  $('vClose').addEventListener('click', closeViewer);
+  $('vClose').addEventListener('click', function(){ closeViewer(); });
   viewer.addEventListener('click', function(e){ if(e.target === viewer) closeViewer(); });
 
   /* ---------- level map ---------- */
@@ -1634,11 +1637,47 @@ button { font-family: inherit; }
       b.addEventListener('click', function(){ closeMap(); travelTo(S[+b.dataset.go].km); });
     });
   }
-  function openMap(){ renderMap(); mapModal.classList.remove('hidden'); mapModal.classList.remove('in'); void mapModal.offsetWidth; mapModal.classList.add('in'); sfx.open(); holdR = holdL = false; }
-  function closeMap(){ if(mapModal.classList.contains('hidden')) return; mapModal.classList.add('hidden'); sfx.close(); }
+  function openMap(){ if(!mapModal.classList.contains('hidden')) return; pushH('map'); renderMap(); mapModal.classList.remove('hidden'); mapModal.classList.remove('in'); void mapModal.offsetWidth; mapModal.classList.add('in'); sfx.open(); holdR = holdL = false; }
+  function closeMap(fromPop){ if(mapModal.classList.contains('hidden')) return; mapModal.classList.add('hidden'); sfx.close(); if(fromPop !== true) popH('map'); }
   $('mapBtn').addEventListener('click', openMap);
-  $('mapClose').addEventListener('click', closeMap);
+  $('mapClose').addEventListener('click', function(){ closeMap(); });
   mapModal.addEventListener('click', function(e){ if(e.target === mapModal) closeMap(); });
+
+  /* ---------- back button / back swipe + exit ----------
+     Each screen the visitor opens (the walk, a board, the map, the end screen) adds a
+     browser history entry, so the phone's back gesture closes the top one instead of
+     leaving the site. */
+  var hist = [], ignorePop = 0;
+  function pushH(name){ try{ history.pushState({pf:name}, ''); hist.push(name); }catch(err){} }
+  function popH(name){
+    if(!hist.length || hist[hist.length-1] !== name) return;
+    hist.pop(); ignorePop++;
+    try{ history.back(); }catch(err){ ignorePop--; }
+  }
+  function hideEnd(){ endScreen.classList.add('hidden'); endShown = false; }
+  function exitToTitle(fromPop){
+    closeViewer(true); closeMap(true);
+    if(!endScreen.classList.contains('hidden')) hideEnd();
+    holdR = holdL = false; travel.on = false; hideSay();
+    walk.classList.add('hidden'); landing.classList.remove('hidden');
+    $('tHero').classList.remove('run'); $('iris').className = '';
+    mode = 'title'; started = false;
+    if(fromPop !== true && hist.length){ var n = hist.length; hist = []; ignorePop++; try{ history.go(-n); }catch(err){ ignorePop--; } }
+    else if(fromPop !== true){ hist = []; }
+    $('startBtn').focus({preventScroll:true});
+  }
+  addEventListener('popstate', function(){
+    if(ignorePop > 0){ ignorePop--; return; }
+    var top = hist.pop();
+    if(top === 'panel') closeViewer(true);
+    else if(top === 'map') closeMap(true);
+    else if(top === 'end'){ hideEnd(); travelTo(S[S.length-1].km); }
+    else if(top === 'walk') exitToTitle(true);
+  });
+  $('exitBtn').addEventListener('click', function(){ exitToTitle(); });
+  if(isTouch){
+    ['vClose','mapClose'].forEach(function(id){ var b = $(id); b.innerHTML = '&#10005; CLOSE'; b.classList.add('x-btn--touch'); b.setAttribute('aria-label','Close'); });
+  }
 
   function travelTo(km){ travel.on = true; travel.t = 0; travel.from = progress; travel.to = clamp(km,0,TOTAL); travel.dur = clamp(Math.abs(km-progress)*.35, .35, 1.1); vel = 0; }
 
@@ -1761,7 +1800,7 @@ button { font-family: inherit; }
     var iris = $('iris');
     function enter(){
       landing.classList.add('hidden'); walk.classList.remove('hidden');
-      mode = 'walk'; layout(); updateStats();
+      mode = 'walk'; pushH('walk'); layout(); updateStats();
       talkAt = now + 1.5;
       if(!reduced){ iris.className = ''; void iris.offsetWidth; iris.className = 'open'; }
       showBanner('LEVEL 1 OF 8', "LET'S WALK");
@@ -1778,12 +1817,12 @@ button { font-family: inherit; }
   function showEnd(){
     endShown = true;
     $('sXp').textContent = xp; $('sBugs').textContent = bugsFixed()+'/'+bugs.length; $('sOpen').textContent = countTrue(opened)+'/'+S.length; $('sRank').textContent = rank();
-    endScreen.classList.remove('hidden'); sfx.ach(); fwT = 0;
+    endScreen.classList.remove('hidden'); pushH('end'); sfx.ach(); fwT = 0;
     hideSay();
   }
-  $('backBtn').addEventListener('click', function(){ endScreen.classList.add('hidden'); endShown = false; travelTo(S[S.length-1].km); });
+  $('backBtn').addEventListener('click', function(){ hideEnd(); popH('end'); travelTo(S[S.length-1].km); });
   $('restartBtn').addEventListener('click', function(){
-    endScreen.classList.add('hidden'); endShown = false;
+    hideEnd(); popH('end');
     progress = 0; vel = 0; xp = 0; seen = []; opened = []; said = []; nearIdx = -1; lastNear = -2;
     bugs.forEach(function(b){ b.fixed = false; b.el.classList.remove('fixed'); b.label.textContent = b.name; });
     updateStats(); hideSay(); talkAt = now + 1.4;
